@@ -1,0 +1,19 @@
+# Outils d'agents et IDE locaux
+.claude/
+.specify/
+.windsurf/
+.memory/
+
+# Fichiers système
+.DS_Store
+Thumbs.db
+*.log
+
+# Environnement
+.env
+.env.local
+
+# Dépendances / build (sécurité si ajouté plus tard)
+node_modules/
+dist/
+build/
