@@ -1,6 +1,8 @@
 # Outils d'agents et IDE locaux
 .claude/
 .specify/
+# Sauf les rapports de bug spec-kit (versionnés)
+!.specify/bugs/
 .windsurf/
 .memory/
 
