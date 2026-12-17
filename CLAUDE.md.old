@@ -1,0 +1,167 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Langue
+
+Réponds toujours en français, y compris pour les messages d'erreur, les explications et les commentaires de code. Si un outil retourne du texte en anglais, traduis-le dans ta réponse.
+
+## Contraintes
+
+- **Lecture seule pour les audits** : ne modifier aucun fichier sans validation explicite.
+- **Pas de dépendances serveur** : site statique, déploiement Hostinger `public_html/zeroadev/`.
+- **Pas de build** : ne pas proposer `npm install`, `vite build`, etc. Aucun bundler.
+- **`.htaccess` absent** : la navigation par onglets ne nécessite pas de réécriture serveur. À ajouter uniquement si le routage passe un jour en `history.pushState`.
+
+## Project Overview
+
+**Sur le chemin du Dev** - Application web interactive d'apprentissage du développement web par analogies.
+
+### Architecture
+
+- **SPA monolithique** : une seule page, navigation par onglets via `showPage(id)` qui bascule la classe `.active` sur les sections. **Pas de routage URL**, pas de hash, pas de `history.pushState`.
+- **Pas de build tools** : HTML/CSS/JS vanilla, aucun webpack, Vite ou processus de build.
+- **Données dans `app.js`** : analogies, ressources, parcours, badges.
+- **Contenu des pages dans `index.html`** : le HTML des 8 sections est écrit en dur (**2176 lignes exactement**), pas généré depuis `app.js`.
+- **Styles dans `styles.css`** : variables CSS, animations, composants, media queries.
+
+### File Structure
+
+    zeroadev/
+    ├── index.html          # Template HTML avec toutes les sections + scripts inline
+    ├── app.js              # Modèles de données (analogies, ressources, badges, parcours) + utilitaires
+    ├── styles.css          # CSS custom : variables, animations, composants
+    ├── README.md           # Documentation projet
+    └── DEPLOY.md           # Guide de déploiement Hostinger
+
+### Key Data Structures in app.js
+
+- **`ressources`** : MOOCs, documentation, chaînes YouTube organisés par type.
+- **`analogies`** : analogies pédagogiques (HTML=structure maison, CSS=décoration, JS=électricité, variables=boîtes).
+- **`parcours`** : parcours d'apprentissage (`debutantComplet`, `reconversion`) avec curriculum étape par étape.
+- **`badges`** : système de succès (Première Balise, Artiste CSS, Ninja JavaScript).
+
+### Page Sections (bascule via `showPage()`)
+
+- `home` - Page d'accueil
+- `devenir-dev` - Devenir développeur (roadmap)
+- `parcours` - Choix du parcours d'apprentissage
+- `analogies` - Contenu pédagogique avec exemples de code
+- `exercices` - Exercices pratiques
+- `resources` - Annuaire de ressources
+- `progression` - Suivi de progression personnel
+- `community` - Section communauté
+
+Vérifier la liste réelle avec :
+
+    grep -oE 'id="[^"]+"' index.html | sort -u
+
+### Development Commands
+
+**Développement local :**
+
+    # Ouvrir dans le navigateur (aucun serveur nécessaire pour des fichiers statiques)
+    # Windows PowerShell :
+    Start-Process .\index.html
+
+    # Ou serveur HTTP simple :
+    python -m http.server 3000
+    # Puis ouvrir http://localhost:3000
+
+**Tests :**
+
+- Aucun test automatisé.
+- Test manuel : ouvrir `index.html` dans le navigateur, vérifier la navigation et le responsive.
+
+**Déploiement Hostinger :**
+
+    public_html/zeroadev/
+    ├── index.html
+    ├── app.js
+    ├── styles.css
+    ├── README.md
+    └── .htaccess (optionnel - voir DEPLOY.md)
+
+Upload via cPanel File Manager ou FTP vers `public_html/zeroadev/`.
+
+### Customization Guide
+
+**Ajouter une analogie :**
+
+    // Dans app.js, ajouter à l'objet analogies :
+    nouveauConcept: {
+        titre: "Concept = Analogie",
+        description: "Description de l'analogie",
+        analogie: "Explication détaillée...",
+        exemple: "<code>...</code>",
+        niveauDifficulte: 1-3
+    }
+
+**Ajouter une ressource :**
+
+    // Dans app.js, ajouter à ressources.moocs, ressources.documentation, etc.
+    {
+        nom: "Resource Name",
+        url: "https://example.com",
+        niveau: "débutant", // ou "intermédiaire", "avancé"
+        durée: "20h",
+        prix: "gratuit",
+        description: "Description",
+        technologies: ["HTML", "CSS"]
+    }
+
+**Couleurs :** éditer les variables CSS dans `styles.css` sous `:root` (`--primary-blue`, `--secondary-purple`, `--accent-cyan`, `--success-green`, `--warning-orange`, `--error-red`, `--bg-primary`, `--bg-secondary`, `--bg-card`, `--text-primary`, `--text-secondary`).
+
+### Responsive Design
+
+- Approche mobile-first.
+- Navigation qui se replie en menu mobile (< 768px).
+- Filtres qui passent en vertical sur petits écrans.
+- Media queries custom dans `styles.css`.
+
+### External Dependencies (CDN-loaded) - VÉRIFIÉ ✅
+
+- **Tailwind CSS** : `<script src="https://cdn.tailwindcss.com"></script>` **ligne 14** (chargement JavaScript, pas `<link>`)
+- **Font Awesome** : `<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">` **ligne 15**
+- **Google Fonts** : `@import url('https://fonts.googleapis.com/...')` **ligne 18** dans `<style>` inline, **doublon à corriger** : ligne 2 dans `styles.css` (défaut)
+
+**Fonctions pédagogiques dans HTML (exemples, pas code applicatif)** :
+- `arroserJardin()` : exemple dans le HTML, ne fait pas partie du code applicatif
+- `faireGateau()` : exemple dans le HTML, ne fait pas partie du code applicatif
+- `toggleLumiere()` : exemple dans le HTML, ne fait pas partie du code applicatif
+
+### JavaScript Architecture
+
+- Données exposées via `window.AppData`.
+- **Fonctions non appelées dans `app.js`** (statut à décider : supprimer / utiliser / garder) :
+  - `obtenirRessourcesParNiveau()` — lignes 242-244 — jamais appelée
+  - `obtenirAnalogiePourConcept()` — lignes 246-248 — jamais appelée
+  - `calculerProgressionParcours()` — lignes 250-255 — jamais appelée
+  - `partager()` — lignes 2138-2149 — jamais appelée, aucun bouton UI ne la déclenche
+- **Note** : le filtrage est implémenté inline dans `index.html` ; les fonctions ci-dessus ne participent pas au flux réel.
+- Routage de page : `showPage()` et `toggleSection()` (scripts inline dans `index.html`).
+- Filtrage : `filtrerAnalogies()`, `filtrerRessources()`, `rechercherAnalogies()`, `filtrerRessourcesNiveau()`, `rechercherRessources()`.
+
+### Pièges connus
+
+- `LICENSE` et l'email `contact@surllechemindudev.fr` sont référencés dans `README.md`/`DEPLOY.md` mais **absents** du dossier (à créer ou supprimer de la doc).
+- `avatar.jpg` est référencé dans `index.html` ligne 991 (`<img src="avatar.jpg">`) mais absent du dossier.
+- Les liens CDN sont des dépendances externes : si un CDN tombe, le rendu casse. Aucun fallback local.
+- `index.html` est volumineux (2176 lignes) : préférer des lectures ciblées (`sed -n 'X,Yp'`) ou `grep -n` plutôt qu'une lecture intégrale, qui sature le contexte.
+- `styles.css` a un **doublon de Google Fonts** : `@import` ligne 2 alors que c'est déjà chargé inline dans `index.html` ligne 18 - à supprimer pour éviter le double chargement.
+
+### Vérifications rapides
+
+    ls -la                                              # inventaire réel
+    wc -l index.html app.js styles.css                  # index.html: 2176 lignes, app.js: 265 lignes, styles.css: 571 lignes
+    grep -oE 'id="[^"]+"' index.html | sort -u          # sections réelles
+    grep -n "tailwind\|font-awesome\|fonts.googleapis" index.html  # CDN réellement chargés
+    grep -oE '(src|href)="[^"]+"' index.html | sort -u  # assets référencés
+
+### Important Files
+
+- `DEPLOY.md` - Guide de déploiement complet
+- `README.md` - Documentation et fonctionnalités
+- `index.html` - Template principal (contient la majorité du contenu et les scripts inline)
+- `app.js` - Couche de données (définitions de contenu)
+- `styles.css` - Styles avec variables CSS et composants
