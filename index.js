@@ -602,6 +602,12 @@ const app = new TodoApp();` }
 
         if (desc) desc.textContent = pathData.description;
 
+        const meta = document.getElementById(`${sectionId}-meta`);
+        if (meta) {
+          const competences = [...new Set(pathData.etapes.flatMap(e => e.competences || []))];
+          meta.textContent = `Durée estimée : ${pathData.dureeEstimee} · Compétences visées : ${competences.join(', ')}`;
+        }
+
         const data = this.loadProgression();
         const completedSteps = Object.keys(data.checkboxes || {}).filter(k => k.startsWith(parcoursId + '-') && data.checkboxes[k]).length;
 
